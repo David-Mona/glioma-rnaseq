@@ -1,5 +1,5 @@
 
-### These are the inital steps that must be taken in order to download the TCGA counts
+### These are the initial steps that must be taken in order to download the TCGA counts
 
 # 01_download_tcga.R
 # Download TCGA-LGG and TCGA-GBM RNA-seq counts (STAR - Counts) from the GDC
