@@ -3,7 +3,7 @@
 # Quality control and exploration of TCGA glioma RNA-seq data
 
 # Input: "data/processed/tcga_glioma_se.rds"
-# Output: 
+# Output: "data/processed/tcga_glioma_dds.rds"
 
 library(SummarizedExperiment)
 
@@ -50,7 +50,14 @@ sum(keep)                             # Quantity of genes that are kept after fi
 se = se[keep,]                        # Keeping only the non-low count genes
 nrow(se)                              # Verifying that the number of genes has changed, should be equal to 21923
 
-# 6. DESeq 2 object vs vst
+# 6. DESeq 2 object and vst
 
-library(DESeq2)                       # Installation of the DESeq2 package
-dds = DESeqDataSet(se, design = ~ IDH)           # DESeq2 object: counts + metadata from se, comparing IDH groups
+library(DESeq2)                       # Load the DESeq2 package
+dds = DESeqDataSet(se, design = ~ IDH)           # DESeq2 object: counts + metadata from "se", comparing IDH groups
+levels(dds$IDH)                       # Verification of the levels of IDH
+vsd = vst(dds, blind = TRUE)          # Variance stabilization transform for visualization, "blind = TRUE" means ignoring the experimental design
+assay(vsd)[1:5,1:5]                   # Verification of the transformation step
+plotPCA(vsd, intgroup = "IDH", ntop = 500)       # Plotting a PCA graph with the group of interest being the IDH and using the top 500 genes for analysis
+plotPCA(vsd, intgroup = "paper_Grade", ntop = 500) # Plotting a second PCA graph with the tumor's grades representing the group of interest and using the top 500 genes for analysis, showing
+                                                   # that they separate along the PC1 axis the same way the IDH analysis does confirming it could be a confounding variable
+saveRDS(dds, file = "/Users/davidmona/Documents/RNA-seq analysis/glioma-rnaseq-mac/data/processed/tcga_glioma_dds.rds") # Saving the QC output file into the processed data folder 
